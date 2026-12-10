@@ -59,6 +59,13 @@ sunsetTime=`$SUNSETPI_PATH/solar_times.py sunset | \
   awk {'print $NF'} | \
   awk -F ':' {'print $1 $2 $3'}`
 
+# without the day's solar times every window test below would pass and the
+# camera would fire all night, so stop here instead
+if [ -z "$sunriseTime" ] || [ -z "$sunsetTime" ]; then
+  echo "$DATE: no sunrise/sunset time for $DAY; is the ${DAY%%-*} solar table missing? (make_solar_tables.py)" >&2
+  exit 1
+fi
+
 # get the hours before and after sunrise and sunset
 hourBeforeSunrise=`expr $sunriseTime - 10000`
 hourBeforeSunset=`expr $sunsetTime - 10000`
