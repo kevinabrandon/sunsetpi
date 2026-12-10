@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# config.local.sh - this machine's overrides of config.sh. Copy to
+# config.local.sh (which git ignores) and edit. config.sh sources it last, so
+# anything exported in config.sh can be changed here.
+
+export SUNSETPI_DATA_PATH=$HOME/sunsetpi-data
+export SUNSETPI_DATA_NO_MNT=$HOME/sunsetpi-data
