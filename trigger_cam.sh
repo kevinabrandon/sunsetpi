@@ -42,12 +42,14 @@ DATE="${DAY}_${TIME}"
 # an external drive we first check that it is connected. If it is not
 # connected then we save to the system disk.
 if [ -d "$SUNSETPI_DATA_PATH" ]; then
-  rawDir="$SUNSETPI_DATA_PATH/timelapse-raw/$DAY"
-  cropDir="$SUNSETPI_DATA_PATH/timelapse-crop/$DAY"
+  dataDir="$SUNSETPI_DATA_PATH"
 else
-  rawDir="$SUNSETPI_DATA_NO_MNT/timelapse-raw/$DAY"
-  cropDir="$SUNSETPI_DATA_NO_MNT/timelapse-crop/$DAY"
+  dataDir="$SUNSETPI_DATA_NO_MNT"
 fi
+rawDir="$dataDir/timelapse-raw/$DAY"
+cropDir="$dataDir/timelapse-crop/$DAY"
+tempDir="$dataDir/timelapse-temp/$DAY"
+mp4File="$dataDir/timelapse-mp4s/$DAY.mp4"
 
 # get the sunrise and sunset times from the python script and parse out the
 # output to get the times without the colons
@@ -83,6 +85,22 @@ echo "  Hour After Sunset: $hourAfterSunset"
 # check that we are inside the daytime window
 if [ $TIME -gt $hourAfterSunset ] ; then
   echo "$TIME is after hours ($hourAfterSunset)"
+  # The first run after the window closes comes right after the last photo
+  # of the day, so this is where the day's time-lapse gets made, whatever
+  # time sunset was. make_daily_timelapse.sh creates $tempDir first thing,
+  # so its existence means today was already attempted (made, or failed:
+  # look in logs/make_daily_timelapse.log, delete the temp dir to retry) and
+  # the thousands of later runs tonight do nothing. flock keeps the four
+  # copies of this script that cron starts each minute from encoding at once.
+  # A day missed entirely (machine off at sunset) is made by hand:
+  # make_daily_timelapse.sh YYYY-MM-DD
+  if [ ! -f "$mp4File" ] && [ ! -d "$tempDir" ] && ls "$cropDir"/*.jpg >/dev/null 2>&1 ; then
+    mkdir -p "$SUNSETPI_PATH/logs"
+    echo "making the time-lapse for $DAY"
+    flock -n "$SUNSETPI_PATH/logs/make_daily_timelapse.lock" \
+      "$SUNSETPI_PATH/make_daily_timelapse.sh" "$DAY" \
+      >> "$SUNSETPI_PATH/logs/make_daily_timelapse.log" 2>&1 || true
+  fi
   exit 0
 fi
 

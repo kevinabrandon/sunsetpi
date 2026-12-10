@@ -17,7 +17,9 @@
 # 7. Upload the video to YouTube.
 #
 
-DAY=$(date +"%Y-%m-%d")
+# USAGE: make_daily_timelapse.sh [YYYY-MM-DD]  (default: today)
+DAY=${1:-$(date +"%Y-%m-%d")}
+dayOfMonth=$(date -d "$DAY" +"%-d")
 
 # check to see if the external drive is connected
 if [ -d "$SUNSETPI_DATA_PATH" ]; then
@@ -42,7 +44,13 @@ fullVidNoAudio="$tempDir/fullVidNoAudio.mp4"
 outFile="$outDir/$DAY.mp4"
 
 # rename all the images in the crop dir to be sequential numbers:
-cd $cropDir
+# Without this guard a missing day would leave us in cron's working
+# directory, renaming whatever *.jpg it finds there.
+cd "$cropDir" || { echo "$DAY: no frames in $cropDir" >&2; exit 1; }
+if ! ls *.jpg >/dev/null 2>&1; then
+  echo "$DAY: no frames in $cropDir" >&2
+  exit 1
+fi
 a=1
 for i in *.jpg; do
   new=$(printf "%04d.jpg" "$a")
@@ -51,8 +59,8 @@ for i in *.jpg; do
 done
 
 # get the daily music path and info
-musicPath=`$SUNSETPI_PATH/daily_music.py path`
-musicInfo=`$SUNSETPI_PATH/daily_music.py info`
+musicPath=`$SUNSETPI_PATH/daily_music.py path $dayOfMonth`
+musicInfo=`$SUNSETPI_PATH/daily_music.py info $dayOfMonth`
 
 # make title
 frameRate=25
@@ -69,7 +77,7 @@ boxAlpha=0.25
 titleText="Nipomo Sunset Pi"
 titleSize=$(printf "%.0f" "$(echo "144 * $fontScale" | bc)")
 
-subtitleText=`date +"%A, %B %-d, %Y"`
+subtitleText=`date -d "$DAY" +"%A, %B %-d, %Y"`
 subtitleSize=$(printf "%.0f" "$(echo "108 * $fontScale" | bc)")
 
 musicTitleText="Music\: $musicInfo"
@@ -84,7 +92,7 @@ musicTitle="drawtext=$fontfile: text='$musicTitleText': fontcolor=white: fontsiz
 
 echo "Title image: $titleImg"
 
-ffmpeg \
+ffmpeg -nostdin \
   -i "$titleImg" \
   -filter_complex "$zoompan, $fade, $title, $subtitle, $musicTitle" \
   -c:v libx264 \
@@ -93,7 +101,7 @@ ffmpeg \
 echo "$titleFile"
 
 # make timelapse
-ffmpeg \
+ffmpeg -nostdin \
   -start_number 1 \
   -i %04d.jpg \
   -c:v libx264 \
@@ -104,7 +112,7 @@ echo "$timeLapseFile"
 # join title/timelpase
 echo "file '$titleFile'" > vidlist.txt
 echo "file '$timeLapseFile'" >> vidlist.txt
-ffmpeg \
+ffmpeg -nostdin \
   -f concat \
   -safe 0 \
   -i vidlist.txt \
@@ -124,7 +132,7 @@ echo "$fullVidNoAudio is $vidLen seconds"
 audioFadeOut=3.0
 fadeOutStart=`python3 -c "print($vidLen-$audioFadeOut)"`
 echo "Audio fade out begins at $audioFadeOut seconds before the end of the video: $fadeOutStart"
-ffmpeg \
+ffmpeg -nostdin \
   -i "$fullVidNoAudio" \
   -i "$musicPath" \
   -af afade=t=out:st=${fadeOutStart}:d=${audioFadeOut} \
@@ -136,6 +144,10 @@ ffmpeg \
 echo "$outFile"
 
 # upload the mp4 to youtube:
-$SUNSETPI_PATH/upload_daily_timelapse.sh
+if [ "${SUNSETPI_UPLOAD:-1}" = "1" ]; then
+  $SUNSETPI_PATH/upload_daily_timelapse.sh "$DAY"
+else
+  echo "SUNSETPI_UPLOAD is not 1: not uploading $outFile"
+fi
 
 
