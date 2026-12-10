@@ -27,6 +27,18 @@ export YOUTUBE_CLIENT_SECRET_PATH=$SUNSETPI_PATH/client_secrets.json
 # it and then cropped.
 export SUNSETPI_VIDEO_SIZE=3840x2160
 
+# Camera (see SETUP.md). SUNSETPI_CAMERA is raspistill (the Raspberry Pi
+# camera), reolink (a Reolink IP camera's snapshot API at SUNSETPI_CAMERA_HOST),
+# snapshot (any camera that serves a JPEG at SUNSETPI_CAMERA_URL) or rtsp (one
+# frame from the RTSP stream at SUNSETPI_CAMERA_URL). The user and password are
+# used by all three IP camera kinds; the password belongs in config.local.sh,
+# which git ignores, not here.
+export SUNSETPI_CAMERA=raspistill
+export SUNSETPI_CAMERA_HOST=
+export SUNSETPI_CAMERA_URL=
+export SUNSETPI_CAMERA_USER=admin
+export SUNSETPI_CAMERA_PASSWORD=
+
 # config.local.sh holds this machine's overrides of anything above and the
 # camera password. It is not in git; copy config.local.sh.example to start.
 if [ -f "$SUNSETPI_PATH/config.local.sh" ]; then

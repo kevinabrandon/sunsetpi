@@ -105,10 +105,9 @@ mkdir -p $cropDir
 rawFile="$rawDir/$DATE.jpg"
 cropFile="$cropDir/$DATE.jpg"
 
-# Actually take the picture. I've found that you need to give the raspberry
-# pi camera over 2 seconds for it to get the automatic exposure settings
-# right. So here we use 3 seconds.
-raspistill -t 3000 -o $rawFile -q 94
+# Actually take the picture (capture_frame.sh: the Pi camera or an IP camera,
+# SUNSETPI_CAMERA in config.sh).
+$SUNSETPI_PATH/capture_frame.sh "$rawFile" || exit 1
 
 echo $rawFile
 
