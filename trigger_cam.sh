@@ -121,6 +121,7 @@ echo $rawFile
 # convert -resize 2074x -gravity center -crop 1920x1080+0+0 $rawFile $cropFile
 
 #### This is to resize to 2160p which must only be used on a high memory pi 4
-convert -gravity center -crop 3840x2160+0+0 $rawFile $cropFile
+#### (now crop_frame.sh: the video size comes from SUNSETPI_VIDEO_SIZE)
+$SUNSETPI_PATH/crop_frame.sh "$rawFile" "$cropFile"
 
 echo $cropFile
