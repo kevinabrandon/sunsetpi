@@ -25,8 +25,16 @@ sunsetTime=`$SUNSETPI_PATH/solar_times.py sunset $DAY | \
 
 humanReadableDate=`date -d "$DAY" +"%A, %B %-d, %Y"`
 musicInfo=`$SUNSETPI_PATH/daily_music.py info $(date -d "$DAY" +"%-d")`
-desc=$(printf "Daily time-lapse for %s.\nCaptured, processed, encoded, and uploaded automatically from a Raspberry Pi 4 in Nipomo, CA.\nSunrise was at %s, solar noon at %s, and sunset at %s.\nThe time-lapse begins 1 hour before sunrise and ends 1 hour after sunset. Photos are taken once per minute until an hour before sunset, then every 15 seconds until the end. The photos are played back at 25fps.\nMusic: %s from the Youtube Audio Library\nSee https://github.com/kevinabrandon/sunsetpi for implementation details." \
-  "$humanReadableDate" $sunriseTime $noonTime $sunsetTime "$musicInfo")
+# the title and description are the templates in config.sh with the words filled in
+fill() {
+  local t=$1
+  t=${t//\{date\}/"$humanReadableDate"}; t=${t//\{day\}/"$DAY"}
+  t=${t//\{source\}/"$SUNSETPI_CAPTURE_DESCRIPTION"}; t=${t//\{project\}/"$SUNSETPI_PROJECT_URL"}
+  t=${t//\{sunrise\}/"$sunriseTime"}; t=${t//\{noon\}/"$noonTime"}; t=${t//\{sunset\}/"$sunsetTime"}
+  printf '%s' "${t//\{music\}/"$musicInfo"}"
+}
+title=$(fill "$SUNSETPI_DAILY_YOUTUBE_TITLE")
+desc=$(fill "$SUNSETPI_DAILY_YOUTUBE_DESCRIPTION")
 
 source $HOME/youtube/bin/activate
 
@@ -34,9 +42,9 @@ echo "$timelapseFile"
 
 python $SUNSETPI_PATH/upload_video.py \
    --file "$timelapseFile" \
-   --title "Daily Time-Lapse $DAY" \
+   --title "$title" \
    --description "$desc" \
-   --keywords "Raspberry pi, timelapse, sunset, sunsetpi" \
+   --keywords "$SUNSETPI_YOUTUBE_TAGS" \
    --privacyStatus public \
    --noauth_local_webserver
 

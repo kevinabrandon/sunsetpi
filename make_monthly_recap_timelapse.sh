@@ -81,10 +81,12 @@ fontScale=$(echo "scale=4; ${size#*x} / 2160" | bc)
 boxBorder=15
 boxAlpha=0.25
 
-titleText="Nipomo Sunset Pi"
+# the title card's text goes through ffmpeg's drawtext, where : and \ are special
+drawtext_text() { local t=${1//\\/\\\\}; t=${t//:/\\:}; printf '%s' "${t//\'/$'\u2019'}"; }
+titleText=$(drawtext_text "$SUNSETPI_TITLE")
 titleSize=$(printf "%.0f" "$(echo "144 * $fontScale" | bc)")
 
-subtitleText="Recap Time-lapse for `date --date="$(printf "%s-%s-01" $year $month)" +"%B %Y"`"
+subtitleText=$(drawtext_text "${SUNSETPI_MONTHLY_SUBTITLE//\{month\}/"$(date --date="$year-$month-01" +"%B %Y")"}")
 subtitleSize=$(printf "%.0f" "$(echo "108 * $fontScale" | bc)")
 
 musicTitleText="Music\: $musicInfo"

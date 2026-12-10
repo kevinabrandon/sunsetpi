@@ -27,6 +27,29 @@ export YOUTUBE_CLIENT_SECRET_PATH=$SUNSETPI_PATH/client_secrets.json
 # it and then cropped.
 export SUNSETPI_VIDEO_SIZE=3840x2160
 
+# The words on the videos and on YouTube. The title card shows SUNSETPI_TITLE,
+# then the date (the daily), the month (SUNSETPI_MONTHLY_SUBTITLE) or the
+# long-term time-lapse's name (SUNSETPI_YEARLY_SUBTITLE), the day's weather
+# and the music credit. The YouTube titles and descriptions are templates;
+# these words are filled in at upload time:
+#   {date}     Thursday, December 10, 2026     {day}    2026-12-10
+#   {month}    December 2026                   {source} SUNSETPI_CAPTURE_DESCRIPTION
+#   {sunrise} {noon} {sunset}  the day's times  {music}  the track and artist
+#   {project}  SUNSETPI_PROJECT_URL            {type} {delta}  the yearly's arguments
+export SUNSETPI_TITLE="Nipomo Sunset Pi"
+export SUNSETPI_CAPTURE_DESCRIPTION="a Raspberry Pi 4 in Nipomo, CA"
+export SUNSETPI_PROJECT_URL="https://github.com/kevinabrandon/sunsetpi"
+export SUNSETPI_YOUTUBE_TAGS="Raspberry pi, timelapse, sunset, sunsetpi"
+export SUNSETPI_DAILY_YOUTUBE_TITLE="Daily Time-Lapse {day}"
+export SUNSETPI_DAILY_YOUTUBE_DESCRIPTION="Daily time-lapse for {date}.
+Captured, processed, encoded, and uploaded automatically from {source}.
+Sunrise was at {sunrise}, solar noon at {noon}, and sunset at {sunset}.
+The time-lapse begins 1 hour before sunrise and ends 1 hour after sunset. Photos are taken once per minute until an hour before sunset, then every 15 seconds until the end. The photos are played back at 25fps.
+Music: {music} from the YouTube Audio Library
+See {project} for implementation details."
+export SUNSETPI_MONTHLY_SUBTITLE="Recap Time-lapse for {month}"
+export SUNSETPI_YEARLY_SUBTITLE="{type} {delta} time-lapse"
+
 # SUNSETPI_UPLOAD is 1 to upload the daily time-lapse to YouTube when it is
 # done, 0 to only keep the mp4.
 export SUNSETPI_UPLOAD=1
