@@ -33,9 +33,16 @@ def getSolarTimes(dt):
 
 
 def main():
+	'''
+	usage: solar_times.py [sunrise|noon|sunset] [YYYY-MM-DD]
+	Prints the day's times (today's without a date).
+	'''
 	import sys
 
-	rise, noon, set = getSolarTimes(datetime.now())
+	day = datetime.now()
+	if len(sys.argv) > 2:
+		day = datetime.strptime(sys.argv[2], "%Y-%m-%d")
+	rise, noon, set = getSolarTimes(day)
 
 	if len(sys.argv) == 1:
 		print("Sunrise:", rise)
