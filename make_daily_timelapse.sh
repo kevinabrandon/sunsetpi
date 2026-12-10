@@ -60,18 +60,20 @@ titleSeconds=6
 titleFadeDuration=1
 titleFadeStart=`expr $titleSeconds - $titleFadeDuration`
 
-size=3840x2160
+size=${SUNSETPI_VIDEO_SIZE:-3840x2160}
+# the font sizes below were chosen for 2160p; scale them to the video height
+fontScale=$(echo "scale=4; ${size#*x} / 2160" | bc)
 boxBorder=15
 boxAlpha=0.25
 
 titleText="Nipomo Sunset Pi"
-titleSize=144
+titleSize=$(printf "%.0f" "$(echo "144 * $fontScale" | bc)")
 
 subtitleText=`date +"%A, %B %-d, %Y"`
-subtitleSize=108
+subtitleSize=$(printf "%.0f" "$(echo "108 * $fontScale" | bc)")
 
 musicTitleText="Music\: $musicInfo"
-musicTitleSize=74
+musicTitleSize=$(printf "%.0f" "$(echo "74 * $fontScale" | bc)")
 
 fontfile="fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 zoompan="zoompan=x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':z='zoom+0.0015':d=$frameRate*$titleSeconds:s=$size"

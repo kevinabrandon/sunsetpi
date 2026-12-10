@@ -22,6 +22,11 @@ export SUNSETPI_DATA_NO_MNT=$HOME
 # for the youtube upload.
 export YOUTUBE_CLIENT_SECRET_PATH=$SUNSETPI_PATH/client_secrets.json
 
+# SUNSETPI_VIDEO_SIZE is the frame and video size (WxH). The HQ camera's
+# 4056x3040 is center-cropped to it; an IP camera's frame is scaled to fill
+# it and then cropped.
+export SUNSETPI_VIDEO_SIZE=3840x2160
+
 # config.local.sh holds this machine's overrides of anything above and the
 # camera password. It is not in git; copy config.local.sh.example to start.
 if [ -f "$SUNSETPI_PATH/config.local.sh" ]; then

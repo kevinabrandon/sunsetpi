@@ -51,12 +51,10 @@ fullVidNoAudio="$tempDir/recap-fullVidNoAudio.mp4"
 outFile="$outDir/$year-$month-recap.mp4"
 
 # crop the raw files to size and store them in the cropDir
-while read -r rawFile ; do
-  bname=`basename $rawFile`
-  cropFile="$cropDir/$bname"
-  convert -gravity center -crop 3840x2160+0+0 $rawFile $cropFile
-  echo "resize $rawFile to $cropFile"
-done <<< "$allPics"
+# crop every picture at once, as many at a time as there are cores
+echo "cropping $(echo "$allPics" | wc -l) photos into $cropDir"
+export SUNSETPI_PATH SUNSETPI_VIDEO_SIZE
+echo "$allPics" | xargs -P "$(nproc 2>/dev/null || echo 2)" -I{} sh -c '"$SUNSETPI_PATH"/crop_frame.sh "$1" "'"$cropDir"'/$(basename "$1")"' _ {}
 
 # rename all the images in the crop dir to be sequential numbers:
 cd $cropDir
@@ -77,18 +75,20 @@ titleSeconds=6
 titleFadeDuration=1
 titleFadeStart=`expr $titleSeconds - $titleFadeDuration`
 
-size=3840x2160
+size=${SUNSETPI_VIDEO_SIZE:-3840x2160}
+# the font sizes below were chosen for 2160p; scale them to the video height
+fontScale=$(echo "scale=4; ${size#*x} / 2160" | bc)
 boxBorder=15
 boxAlpha=0.25
 
 titleText="Nipomo Sunset Pi"
-titleSize=144
+titleSize=$(printf "%.0f" "$(echo "144 * $fontScale" | bc)")
 
 subtitleText="Recap Time-lapse for `date --date="$(printf "%s-%s-01" $year $month)" +"%B %Y"`"
-subtitleSize=108
+subtitleSize=$(printf "%.0f" "$(echo "108 * $fontScale" | bc)")
 
 musicTitleText="Music\: $musicInfo"
-musicTitleSize=74
+musicTitleSize=$(printf "%.0f" "$(echo "74 * $fontScale" | bc)")
 
 fontfile="fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 zoompan="zoompan=x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':z='zoom+0.0015':d=$frameRate*$titleSeconds:s=$size"
