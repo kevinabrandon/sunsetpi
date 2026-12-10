@@ -80,7 +80,7 @@ musicTitle="drawtext=$fontfile: text='$musicTitleText': fontcolor=white: fontsiz
 
 echo "Title image: $titleImg"
 
-ffmpeg \
+ffmpeg -nostdin \
   -i "$titleImg" \
   -filter_complex "$zoompan, $fade, $title, $subtitle, $musicTitle" \
   -c:v libx264 \
@@ -89,7 +89,7 @@ ffmpeg \
 echo "$titleFile"
 
 # make timelapse
-ffmpeg \
+ffmpeg -nostdin \
   -start_number 1 \
   -i %04d.jpg \
   -c:v libx264 \
@@ -100,7 +100,7 @@ echo "$timeLapseFile"
 # join title/timelpase
 echo "file '$titleFile'" > vidlist.txt
 echo "file '$timeLapseFile'" >> vidlist.txt
-ffmpeg \
+ffmpeg -nostdin \
   -f concat \
   -safe 0 \
   -i vidlist.txt \
@@ -120,7 +120,7 @@ echo "$fullVidNoAudio is $vidLen seconds"
 audioFadeOut=3.0
 fadeOutStart=`python3 -c "print($vidLen-$audioFadeOut)"`
 echo "Audio fade out begins at $audioFadeOut seconds before the end of the video: $fadeOutStart"
-ffmpeg \
+ffmpeg -nostdin \
   -i "$fullVidNoAudio" \
   -i "$musicPath" \
   -af afade=t=out:st=${fadeOutStart}:d=${audioFadeOut} \

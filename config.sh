@@ -27,6 +27,10 @@ export YOUTUBE_CLIENT_SECRET_PATH=$SUNSETPI_PATH/client_secrets.json
 # it and then cropped.
 export SUNSETPI_VIDEO_SIZE=3840x2160
 
+# SUNSETPI_UPLOAD is 1 to upload the daily time-lapse to YouTube when it is
+# done, 0 to only keep the mp4.
+export SUNSETPI_UPLOAD=1
+
 # Camera (see SETUP.md). SUNSETPI_CAMERA is raspistill (the Raspberry Pi
 # camera), reolink (a Reolink IP camera's snapshot API at SUNSETPI_CAMERA_HOST),
 # snapshot (any camera that serves a JPEG at SUNSETPI_CAMERA_URL) or rtsp (one
