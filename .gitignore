@@ -7,3 +7,5 @@ daily-music/
 title-image.jpg
 monthly-music/
 __pycache__
+.worktrees/
+config.local.sh
