@@ -4,30 +4,23 @@ Photos are taken regularly throughout the day.  At the end of the day a 4k time-
 
 Currently running at [Nipomo Sunset Pi](https://www.youtube.com/channel/UCCDV0KIy-Mpz2MSu-qr2w9A) on YouTube.
 
-## Future Plans
-- [x] Add configuration to save data to an external drive.
-  - [ ] Daily backup to a network drive.
-- [x] Use localized sunrise/sunset times to start and stop the time-lapse.
-- [x] Slow down the time-lapse around the sunset.
-  - [ ] Make a separate sunset-only time-lapse without affecting the day-long time-lapse.
-- [x] Automatically add title ~~and end~~ screens
-  * Uses a photo with a Ken Burns effect with the date and music information in the subtitle.
-  - [ ] Make the title photo a picture of the daily sunset.
+## Features
+- A daily 4K time-lapse from an hour before sunrise to an hour after sunset, made right after the last photo
+  and uploaded to YouTube.
+- Slows down for the hour around sunset.
+- A title screen with the date, the weather and the music credit, and royalty-free music.
+- Weather captions every 10 minutes (time, temperature, wind, rain so far) from an Ambient Weather station.
+- A monthly recap, three seconds from each day.
+- Long-term time-lapses, one frame a day at solar noon or at sunset, across years.
+- Works with the Raspberry Pi camera or any IP camera (Reolink, snapshot URL or RTSP stream).
+- Sunrise and sunset tables generated for your location.
+- Archives each day to a NAS and prunes the local frames.
+
+## Planned
 - [ ] Make the YouTube thumbnail be about 15 minutes before sunset.
-- [x] Automatically add royalty free music to the videos.
-  * ~~Would be cool to automatically scrape the YouTube audio library.~~
-  * More likely I'll download a bunch of music, put it into a folder and cycle through them. **(this is what I did)**
-- [ ] Add image stabilization to remove wind shaking.
-- [x] Make long term time-lapses of solar noon, and of each sunset showing how the sun moves across the horizon as the seasons pass.
-  - [x] Automatically make a monthly time-lapse.
-  - [x] Make a yearly time-lapse.
-  - [x] Make multi-year time-lapses.
 - [ ] Automatically maintain monthly playlists on YouTube (August 2020, September 2020, etc.).
 - [ ] Make the latest video always the featured video on the channel.
-- [ ] Integrate with weather API to show daily high and low teperatures and daily rainfall.
-- [ ] Add an AI voice over and shorten the title
-- [ ] Add links to previous year's videos
-- [ ] Automatically upload monthly time-lapses
+- [ ] Links to previous years' videos.
 
 ## Dependencies
 * [imagemagick](https://imagemagick.org/) - for resizing and cropping
@@ -42,63 +35,29 @@ Currently running at [Nipomo Sunset Pi](https://www.youtube.com/channel/UCCDV0KI
 * [Outdoor CCTV Camera Housing](https://www.amazon.com/gp/product/B015HSSMSQ/)
 * USB External Drive - it generates more than 5 GB of images a day and about 2 TB a year (assuming you want to save the raw images).
 
-## Installation Instructions
-1. Setup a Raspberry Pi (preferably in [headless mode](https://desertbot.io/blog/headless-raspberry-pi-4-ssh-wifi-setup), but not required)
-2. Install an external hard drive and edit fstab so that it always mounts to the same location.
-    * This may be optional if you don't care to save the raw data.
-    * Carefully follow the instructions found [here](https://www.raspberrypi.org/documentation/configuration/external-storage.md).
-3. Install dependencies:
-``` 
-sudo apt install ffmpeg
-sudo apt install imagemagick
-sudo apt install python3-pip
+## Setup
 
-# I like to have an alias that forces the python3 and pip3... so that's what I do:
-echo 'alias python=python3' >> ~/.bash_aliases
-echo 'alias pip=pip3' >> ~/.bash_aliases
-source ~/.bashrc
+**[SETUP.md](SETUP.md)** takes you from a bare Linux box or Raspberry Pi and a camera (the Pi camera, a
+Reolink, any snapshot URL or any RTSP stream) to a daily video on YouTube: the packages, the camera, the
+solar tables for your location, the cron lines, the first video, the archive and pruning, the weather
+captions and the YouTube project and authorization. Defaults, including the name on the title card and the YouTube
+title, description and tag templates, are in `config.sh`; everything your machine does differently, and every
+password or key, goes in `config.local.sh`, which git ignores.
 
-# install a virtual environment to install all the YouTube specific stuff we need
-cd
-pip install virtualenv
-python -m virtualenv youtube
-source youtube/bin/activate
-python -m pip install google-api-python-client
-python -m pip install oauth2client
-deactivate
-```
-4. clone this project:
-```
-cd
-git clone https://github.com/kevinabrandon/sunsetpi.git
-```
-5. Download the NOAA Solar Calculations for the year
-    * Go to the [NOAA Solar Calculator](https://www.esrl.noaa.gov/gmd/grad/solcalc/) and enter in your gps location
-    * Click the "Create Sunrise/Sunset Tables for the Year" button
-    * Using the mouse select the text of each table and copy and paste them into a spreadsheet program (I used google sheets).
-    * Export each table as a csv file called:
-      * YYYY-sunrise.csv 
-      * YYYY-sunset.csv
-      * YYYY-solarnoon.csv
-    * Make the YYYY the current year
-    * Save the csv files into ~/sunsetpi/solar-tables/
-6. setup crontab:
-```
-crontab -e
-```
-Add the following lines to the contab: 
-```
-# trigger the camera every minute:
-* * * * * . $HOME/sunsetpi/config.sh; $SUNSETPI_PATH/trigger_cam.sh
-# trigger the camera on the 15, 30 and 45 seconds of each minute for the sunset portion:
-* * * * * . $HOME/sunsetpi/config.sh; $SUNSETPI_PATH/trigger_cam.sh 15
-* * * * * . $HOME/sunsetpi/config.sh; $SUNSETPI_PATH/trigger_cam.sh 30
-* * * * * . $HOME/sunsetpi/config.sh; $SUNSETPI_PATH/trigger_cam.sh 45
+## Day to day
 
-# trigger the daily time-lapse creation at 9:15 pm every day:
-15 21 * * * . $HOME/sunsetpi/config.sh; $SUNSETPI_PATH/make_daily_timelapse.sh
-```
-7. Setup your project on Google API Console
-8. From the Google API Console create oauth2 credentials and put them in ~/sunsetpi/credentials.json
-9. After the first day of photos manually run the make_daily_timelapse.sh so that you are able to follow the youtube authorization instructions in the console.
-10. For now on the auth is saved and the make_daily_timelapse.sh can be run via cron each day.
+- Logs are in `logs/`: `trigger_cam.err` for the capture, `make_daily_timelapse.log` and
+  `make_monthly_timelapse.log` for the videos and uploads, `prune_youtube.log` for the channel cleanup.
+- A day the box was off at sunset: `make_daily_timelapse.sh YYYY-MM-DD`. A month's recap:
+  `make_monthly_recap_timelapse.sh YYYY MM 80`. A long-term time-lapse: `make_yearly_timelapse.sh noon 0m`
+  (the published two-year videos were `noon 0m` and `sunset -5m`); upload it by hand and add its captions
+  with `upload_captions.py`.
+- Before each new year: `make_solar_tables.py LAT LON YEAR`. Without the year's tables the capture refuses to run.
+- `archive_to_nas.sh --all` catches the archive up after an outage; `prune_frames.py --dry-run --tier 1 DAY`
+  shows what a prune would delete. The frames kept for the long-term time-lapses are the ones nearest the
+  offsets in `SUNSETPI_KEEP_NOON` and `SUNSETPI_KEEP_SUNSET` in `config.sh` (solar noon, and sunset with
+  5, 10, 15, 20 and 30 minutes either side); a long-term time-lapse at another offset needs unpruned days.
+- `prune_youtube.py` lists the title-only daily videos on the channel (the title card alone, from nights
+  without frames) and deletes them with `--delete`, within the API quota (about 190 a day).
+- `youtube_auth.py` prints the token's state; `--authorize` gets a new one. Google revokes a token unused for
+  six months, so if uploads are off for long, run it now and then.
