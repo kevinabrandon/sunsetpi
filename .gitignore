@@ -9,3 +9,4 @@ monthly-music/
 __pycache__
 .worktrees/
 config.local.sh
+youtube-token.json

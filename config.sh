@@ -45,12 +45,14 @@ export SUNSETPI_DAILY_YOUTUBE_DESCRIPTION="Daily time-lapse for {date}.
 Captured, processed, encoded, and uploaded automatically from {source}.
 Sunrise was at {sunrise}, solar noon at {noon}, and sunset at {sunset}.
 The time-lapse begins 1 hour before sunrise and ends 1 hour after sunset. Photos are taken once per minute until an hour before sunset, then every 15 seconds until the end. The photos are played back at 25fps.
+Turn on the captions for the time, temperature, wind and rain through the day.
 Music: {music} from the YouTube Audio Library
 See {project} for implementation details."
 export SUNSETPI_MONTHLY_SUBTITLE="Recap Time-lapse for {month}"
 export SUNSETPI_MONTHLY_YOUTUBE_TITLE="Monthly Recap Time-Lapse {month}"
 export SUNSETPI_MONTHLY_YOUTUBE_DESCRIPTION="Recap time-lapse for {month}: about three seconds from each day, from an hour before sunrise to an hour after sunset.
 Captured, processed, encoded, and uploaded automatically from {source}.
+Turn on the captions for each day's high, low and rain.
 Music: {music} from the YouTube Audio Library
 See {project} for implementation details."
 export SUNSETPI_YEARLY_SUBTITLE="{type} {delta} time-lapse"
