@@ -1,31 +1,39 @@
 #!/bin/bash
 
-# A simple script that finds today's timelapse and uploads it to youtube.
+#
+# upload_monthly_timelapse.sh - uploads a month's recap time-lapse to YouTube.
+#
+# IMPORTANT: Please source the config.sh file before running.
+#
+# USAGE: upload_monthly_timelapse.sh [YEAR MONTH]   (default: the previous month)
+#
 
-DAY=$(date +"%Y-%m-%d")
-
-if [ -d "$SUNSETPI_DATA_PATH" ]; then
-  timelapseFile="$SUNSETPI_DATA_PATH/timelapse-mp4s/$DAY.mp4"
+if [ $# -eq 2 ]; then
+  year=$1
+  month=$(printf "%02d" "${2#0}")
 else
-  timelapseFile="$SUNSETPI_DATA_NO_MNT/timelapse-mp4s/$DAY.mp4"
+  year=`$SUNSETPI_PATH/previous_month.py year`
+  month=`$SUNSETPI_PATH/previous_month.py month`
 fi
 
-sunriseTime=`$SUNSETPI_PATH/solar_times.py sunrise | \
-  awk {'print $NF'} | \
-  awk -F ':' {'printf "%s:%s", $1, $2'}`
+if [ -d "$SUNSETPI_DATA_PATH" ]; then
+  timelapseFile="$SUNSETPI_DATA_PATH/timelapse-mp4s/$year-$month-recap.mp4"
+else
+  timelapseFile="$SUNSETPI_DATA_NO_MNT/timelapse-mp4s/$year-$month-recap.mp4"
+fi
 
-noonTime=`$SUNSETPI_PATH/solar_times.py noon | \
-  awk {'print $NF'} | \
-  awk -F ':' {'printf "%s:%s", $1, $2'}`
+monthName=`date --date="$year-$month-01" +"%B %Y"`
+musicInfo=`$SUNSETPI_PATH/monthly_music.py info $month`
 
-sunsetTime=`$SUNSETPI_PATH/solar_times.py sunset | \
-  awk {'print $NF'} | \
-  awk -F ':' {'printf "%s:%s", $1, $2'}`
-
-humanReadableDate=`date +"%A, %B %-d, %Y"`
-musicInfo=`$SUNSETPI_PATH/daily_music.py info`
-desc=$(printf "Daily time-lapse for %s.\nCaptured, processed, encoded, and uploaded automatically from a Raspberry Pi 4 in Nipomo, CA.\nSunrise was at %s, solar noon at %s, and sunset at %s.\nThe time-lapse begins 1 hour before sunrise and ends 1 hour after sunset. Photos are taken once per minute until an hour before sunset, then every 15 seconds until the end. The photos are played back at 25fps.\nMusic: %s from the Youtube Audio Library\nSee https://github.com/kevinabrandon/sunsetpi for implementation details." \
-  "$humanReadableDate" $sunriseTime $noonTime $sunsetTime "$musicInfo")
+# the title and description are the templates in config.sh with the words filled in
+fill() {
+  local t=$1
+  t=${t//\{month\}/"$monthName"}; t=${t//\{source\}/"$SUNSETPI_CAPTURE_DESCRIPTION"}
+  t=${t//\{project\}/"$SUNSETPI_PROJECT_URL"}
+  printf '%s' "${t//\{music\}/"$musicInfo"}"
+}
+title=$(fill "$SUNSETPI_MONTHLY_YOUTUBE_TITLE")
+desc=$(fill "$SUNSETPI_MONTHLY_YOUTUBE_DESCRIPTION")
 
 source $HOME/youtube/bin/activate
 
@@ -33,9 +41,9 @@ echo "$timelapseFile"
 
 python $SUNSETPI_PATH/upload_video.py \
    --file "$timelapseFile" \
-   --title "Daily Time-Lapse $DAY" \
+   --title "$title" \
    --description "$desc" \
-   --keywords "Raspberry pi, timelapse, sunset, sunsetpi" \
+   --keywords "$SUNSETPI_YOUTUBE_TAGS, recap" \
    --privacyStatus public \
    --noauth_local_webserver
 

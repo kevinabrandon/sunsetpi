@@ -48,6 +48,11 @@ The time-lapse begins 1 hour before sunrise and ends 1 hour after sunset. Photos
 Music: {music} from the YouTube Audio Library
 See {project} for implementation details."
 export SUNSETPI_MONTHLY_SUBTITLE="Recap Time-lapse for {month}"
+export SUNSETPI_MONTHLY_YOUTUBE_TITLE="Monthly Recap Time-Lapse {month}"
+export SUNSETPI_MONTHLY_YOUTUBE_DESCRIPTION="Recap time-lapse for {month}: about three seconds from each day, from an hour before sunrise to an hour after sunset.
+Captured, processed, encoded, and uploaded automatically from {source}.
+Music: {music} from the YouTube Audio Library
+See {project} for implementation details."
 export SUNSETPI_YEARLY_SUBTITLE="{type} {delta} time-lapse"
 
 # SUNSETPI_UPLOAD is 1 to upload the daily time-lapse to YouTube when it is

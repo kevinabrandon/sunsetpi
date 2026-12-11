@@ -101,6 +101,18 @@ if [ $TIME -gt $hourAfterSunset ] ; then
       "$SUNSETPI_PATH/make_daily_timelapse.sh" "$DAY" \
       >> "$SUNSETPI_PATH/logs/make_daily_timelapse.log" 2>&1 || true
   fi
+  # The previous month's recap, the same way: made once its recap mp4 is
+  # missing and it has photos, so on the first evening of a month (or the
+  # first evening after a gap). Its temp directory is the attempted marker.
+  prevMonth=$(date -d "${DAY%-*}-01 -1 day" +"%Y-%m")
+  recapFile="$dataDir/timelapse-mp4s/$prevMonth-recap.mp4"
+  monthTemp="$dataDir/timelapse-temp/$prevMonth"
+  if [ ! -f "$recapFile" ] && [ ! -d "$monthTemp" ] && ls -d "$dataDir/timelapse-raw/$prevMonth-"* >/dev/null 2>&1 ; then
+    echo "making the recap time-lapse for $prevMonth"
+    flock -n "$SUNSETPI_PATH/logs/make_monthly_timelapse.lock" \
+      "$SUNSETPI_PATH/make_monthly_recap_timelapse.sh" "${prevMonth%-*}" "${prevMonth#*-}" 80 \
+      >> "$SUNSETPI_PATH/logs/make_monthly_timelapse.log" 2>&1 || true
+  fi
   exit 0
 fi
 

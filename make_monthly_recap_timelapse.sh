@@ -27,7 +27,7 @@
 if [ $# -eq 3 ]; then
   allPics=`$SUNSETPI_PATH/list_monthly_recap.py $1 $2 $3`
   year=$1
-  month=$2
+  month=$(printf "%02d" "${2#0}")   # 8 and 08 both name 2026-08-recap.mp4
 else
   allPics=`$SUNSETPI_PATH/list_monthly_recap.py`
   year=`$SUNSETPI_PATH/previous_month.py year`
@@ -51,13 +51,17 @@ fullVidNoAudio="$tempDir/recap-fullVidNoAudio.mp4"
 outFile="$outDir/$year-$month-recap.mp4"
 
 # crop the raw files to size and store them in the cropDir
+if [ -z "$allPics" ]; then
+  echo "$year-$month: no photos to recap" >&2
+  exit 1
+fi
 # crop every picture at once, as many at a time as there are cores
 echo "cropping $(echo "$allPics" | wc -l) photos into $cropDir"
 export SUNSETPI_PATH SUNSETPI_VIDEO_SIZE
 echo "$allPics" | xargs -P "$(nproc 2>/dev/null || echo 2)" -I{} sh -c '"$SUNSETPI_PATH"/crop_frame.sh "$1" "'"$cropDir"'/$(basename "$1")"' _ {}
 
 # rename all the images in the crop dir to be sequential numbers:
-cd $cropDir
+cd "$cropDir" || { echo "$year-$month: no $cropDir" >&2; exit 1; }
 a=1
 for i in *.jpg; do
   new=$(printf "%04d.jpg" "$a")
@@ -151,4 +155,8 @@ ffmpeg -nostdin \
   -shortest \
   "$outFile"
 echo "$outFile"
+
+if [ "${SUNSETPI_UPLOAD:-0}" = "1" ]; then
+  $SUNSETPI_PATH/upload_monthly_timelapse.sh "$year" "$month"
+fi
 
