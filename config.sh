@@ -55,6 +55,11 @@ Music: {music} from the YouTube Audio Library
 See {project} for implementation details."
 export SUNSETPI_YEARLY_SUBTITLE="{type} {delta} time-lapse"
 
+# SUNSETPI_ARCHIVE_PATH is a mounted NAS share to copy each day's raw frames
+# and mp4 to after the time-lapse is made (archive_to_nas.sh); empty for no
+# archive.
+export SUNSETPI_ARCHIVE_PATH=
+
 # SUNSETPI_UPLOAD is 1 to upload the daily time-lapse to YouTube when it is
 # done, 0 to only keep the mp4.
 export SUNSETPI_UPLOAD=1

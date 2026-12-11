@@ -152,4 +152,6 @@ else
   echo "SUNSETPI_UPLOAD is not 1: not uploading $outFile"
 fi
 
+$SUNSETPI_PATH/archive_to_nas.sh "$DAY"
+
 
