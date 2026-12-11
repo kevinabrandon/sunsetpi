@@ -1,8 +1,43 @@
 #!/bin/bash
 
-# config.local.sh - this machine's overrides of config.sh. Copy to
-# config.local.sh (which git ignores) and edit. config.sh sources it last, so
-# anything exported in config.sh can be changed here.
+# config.local.sh - this machine's overrides of config.sh, and the camera
+# password. Copy to config.local.sh (which git ignores) and edit. config.sh
+# sources it last, so anything exported in config.sh can be changed here.
+#
+# This example is a headless Linux box with a Reolink RLC-811A on the LAN,
+# frames and videos under the home directory, no YouTube upload.
 
 export SUNSETPI_DATA_PATH=$HOME/sunsetpi-data
 export SUNSETPI_DATA_NO_MNT=$HOME/sunsetpi-data
+
+# the camera: a Reolink on the LAN and its login (SETUP.md has the snapshot
+# and rtsp kinds for other cameras)
+export SUNSETPI_CAMERA=reolink
+export SUNSETPI_CAMERA_HOST=192.168.1.50
+export SUNSETPI_CAMERA_USER=admin
+export SUNSETPI_CAMERA_PASSWORD=put-the-camera-password-here
+
+# the camera's main stream is 2560x1440; set 3840x2160 if a captured frame
+# (identify timelapse-raw/<day>/<frame>.jpg) turns out to be 4K
+export SUNSETPI_VIDEO_SIZE=2560x1440
+
+# the NAS share "sunsetpi", mounted in fstab; each day is copied there after its video is made
+export SUNSETPI_ARCHIVE_PATH=/mnt/nas-sunsetpi
+
+# prune each day's frames after its video is archived
+export SUNSETPI_PRUNE=1
+
+# weather captions from an Ambient Weather station: the two keys from the
+# account page on ambientweather.net
+export SUNSETPI_WEATHER=ambient
+export SUNSETPI_AMBIENT_APP_KEY=put-the-application-key-here
+export SUNSETPI_AMBIENT_API_KEY=put-the-api-key-here
+
+# keep the mp4s, don't upload them
+export SUNSETPI_UPLOAD=0
+
+# what the YouTube description says took the pictures
+export SUNSETPI_CAPTURE_DESCRIPTION="a headless Linux box in Nipomo, CA, connected to a Reolink RLC-811A"
+# the name on the title card; the YouTube titles, descriptions and tags are
+# templates in config.sh and can be overridden here the same way
+export SUNSETPI_TITLE="Nipomo Sunset Pi"
