@@ -60,6 +60,13 @@ echo "cropping $(echo "$allPics" | wc -l) photos into $cropDir"
 export SUNSETPI_PATH SUNSETPI_VIDEO_SIZE
 echo "$allPics" | xargs -P "$(nproc 2>/dev/null || echo 2)" -I{} sh -c '"$SUNSETPI_PATH"/crop_frame.sh "$1" "'"$cropDir"'/$(basename "$1")"' _ {}
 
+# the weather (weather.py): a subtitle file next to the recap with each day's
+# high, low and rain, uploaded with it as a caption track. Empty days are skipped.
+titleSeconds=6
+subtitleFile="$outDir/$year-$month-recap.srt"
+rm -f "$subtitleFile"
+$SUNSETPI_PATH/weather.py monthly-captions "$year" "$month" "$cropDir" "$subtitleFile" "$titleSeconds"
+
 # rename all the images in the crop dir to be sequential numbers:
 cd "$cropDir" || { echo "$year-$month: no $cropDir" >&2; exit 1; }
 a=1
@@ -75,7 +82,6 @@ musicInfo=`$SUNSETPI_PATH/monthly_music.py info $month`
 
 # make title
 frameRate=25
-titleSeconds=6
 titleFadeDuration=1
 titleFadeStart=`expr $titleSeconds - $titleFadeDuration`
 
@@ -162,6 +168,7 @@ if [ "${SUNSETPI_UPLOAD:-0}" = "1" ]; then
   $SUNSETPI_PATH/upload_monthly_timelapse.sh "$year" "$month"
 fi
 $SUNSETPI_PATH/archive_to_nas.sh --file "$outFile"
+[ -s "$subtitleFile" ] && $SUNSETPI_PATH/archive_to_nas.sh --file "$subtitleFile"
 if [ "${SUNSETPI_PRUNE:-0}" = "1" ]; then
   $SUNSETPI_PATH/prune_frames.py --tier 2 "$year-$month"
 fi

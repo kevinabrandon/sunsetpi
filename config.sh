@@ -68,6 +68,15 @@ export SUNSETPI_PRUNE=0
 export SUNSETPI_KEEP_NOON=0
 export SUNSETPI_KEEP_SUNSET=-30,-20,-15,-10,-5,0,5,10,15,20,30
 
+# Weather for the captions and the title line, from an Ambient Weather station
+# through ambientweather.net (see weather.py). SUNSETPI_WEATHER is "ambient" or
+# "none"; with the keys missing or the service down the video is made without.
+export SUNSETPI_WEATHER=none
+export SUNSETPI_AMBIENT_APP_KEY=
+export SUNSETPI_AMBIENT_API_KEY=
+export SUNSETPI_AMBIENT_MAC=
+export SUNSETPI_WEATHER_INTERVAL=10
+
 # SUNSETPI_UPLOAD is 1 to upload the daily time-lapse to YouTube when it is
 # done, 0 to only keep the mp4.
 export SUNSETPI_UPLOAD=1
