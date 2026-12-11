@@ -64,6 +64,7 @@ if [ -f "$dataDir/timelapse-mp4s/$DAY.mp4" ]; then
   echo "archiving $DAY.mp4"
   mkdir -p "$SUNSETPI_ARCHIVE_PATH/timelapse-mp4s"
   rsync -t --human-readable "$dataDir/timelapse-mp4s/$DAY.mp4" "$SUNSETPI_ARCHIVE_PATH/timelapse-mp4s/" || rc=$?
+  [ -f "$dataDir/timelapse-mp4s/$DAY.srt" ] && rsync -t "$dataDir/timelapse-mp4s/$DAY.srt" "$SUNSETPI_ARCHIVE_PATH/timelapse-mp4s/"
 else
   echo "no $DAY.mp4"
 fi

@@ -38,7 +38,14 @@ echo "cropping $(echo "$allPics" | wc -l) photos into $cropDir"
 echo "$allPics" | xargs -P "$(nproc 2>/dev/null || echo 2)" -I{} sh -c '"$SUNSETPI_PATH"/crop_frame.sh "$1" "'"$cropDir"'/$(basename "$1")"' _ {}
 
 # rename all the images in the crop dir to be sequential numbers:
-cd $cropDir
+# the weather (weather.py): a subtitle file next to the video with each
+# calendar month's average high and low and its rain
+titleSeconds=6
+subtitleFile="$outDir/$timelapseType$timeDelta.srt"
+rm -f "$subtitleFile"
+$SUNSETPI_PATH/weather.py yearly-captions "$cropDir" "$subtitleFile" "$titleSeconds"
+
+cd "$cropDir" || exit 1
 a=1
 for i in *.jpg; do
   new=$(printf "%04d.jpg" "$a")
@@ -52,7 +59,6 @@ musicInfo=`$SUNSETPI_PATH/monthly_music.py info 3`
 
 # make title
 frameRate=25
-titleSeconds=6
 titleFadeDuration=1
 titleFadeStart=`expr $titleSeconds - $titleFadeDuration`
 

@@ -51,6 +51,16 @@ if ! ls *.jpg >/dev/null 2>&1; then
   echo "$DAY: no frames in $cropDir" >&2
   exit 1
 fi
+# the day's weather (weather.py): a subtitle file next to the mp4, uploaded
+# with it as a caption track, and a line for the title. Both are left out
+# when there is no weather.
+titleSeconds=6
+subtitleFile="$outDir/$DAY.srt"
+rm -f "$subtitleFile"
+$SUNSETPI_PATH/weather.py fetch "$DAY"
+$SUNSETPI_PATH/weather.py captions "$DAY" "$cropDir" "$subtitleFile" "$titleSeconds"
+weatherText=`$SUNSETPI_PATH/weather.py summary "$DAY"`
+
 a=1
 for i in *.jpg; do
   new=$(printf "%04d.jpg" "$a")
@@ -64,7 +74,6 @@ musicInfo=`$SUNSETPI_PATH/daily_music.py info $dayOfMonth`
 
 # make title
 frameRate=25
-titleSeconds=6
 titleFadeDuration=1
 titleFadeStart=`expr $titleSeconds - $titleFadeDuration`
 
@@ -91,12 +100,17 @@ fade="fade=out:$frameRate*$titleFadeStart:$frameRate*$titleFadeDuration"
 title="drawtext=$fontfile: text='$titleText': fontcolor=white: fontsize=$titleSize: box=1: boxcolor=black@$boxAlpha: boxborderw=$boxBorder: x=(w-text_w)/2: y=(h-text_h)/3"
 subtitle="drawtext=$fontfile: text='$subtitleText': fontcolor=white: fontsize=$subtitleSize: box=1: boxcolor=black@$boxAlpha: boxborderw=$boxBorder: x=(w-text_w)/2: y=(h-text_h)*2/3"
 musicTitle="drawtext=$fontfile: text='$musicTitleText': fontcolor=white: fontsize=$musicTitleSize: box=1: boxcolor=black@$boxAlpha: boxborderw=$boxBorder: x=(w-text_w)/2: y=(h-text_h)*4/5"
+# the weather line sits under the date, and is left out when there is none
+weatherTitle=""
+if [ -n "$weatherText" ]; then
+  weatherTitle=", drawtext=$fontfile: text='$weatherText': fontcolor=white: fontsize=$musicTitleSize: box=1: boxcolor=black@$boxAlpha: boxborderw=$boxBorder: x=(w-text_w)/2: y=(h-$subtitleSize)*2/3+$subtitleSize+2*$boxBorder+12"
+fi
 
 echo "Title image: $titleImg"
 
 ffmpeg -nostdin \
   -i "$titleImg" \
-  -filter_complex "$zoompan, $fade, $title, $subtitle, $musicTitle" \
+  -filter_complex "$zoompan, $fade, $title, $subtitle, $musicTitle$weatherTitle" \
   -c:v libx264 \
   -pix_fmt yuv420p \
   "$titleFile"

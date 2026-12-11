@@ -24,8 +24,8 @@ def getDayPhoto(dir, timeOfDay):
 	closestTime = 600 # must be within 10 minutes to even be considered
 	for f in os.listdir(dir):
 		fullname=path.join(dir,f)
-		if not path.isfile(fullname):
-			continue
+		if not path.isfile(fullname) or not f.endswith('.jpg'):
+			continue   # weather.json and the recap manifest live beside the frames
 		try:
 			parsedTime = parseDateFromFN(f)
 			deltaTime = abs((timeOfDay - parsedTime).total_seconds())
