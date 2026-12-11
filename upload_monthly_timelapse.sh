@@ -1,7 +1,8 @@
 #!/bin/bash
 
 #
-# upload_monthly_timelapse.sh - uploads a month's recap time-lapse to YouTube.
+# upload_monthly_timelapse.sh - uploads a month's recap time-lapse to YouTube,
+# with its weather captions when there are any (weather.py).
 #
 # IMPORTANT: Please source the config.sh file before running.
 #
@@ -21,6 +22,7 @@ if [ -d "$SUNSETPI_DATA_PATH" ]; then
 else
   timelapseFile="$SUNSETPI_DATA_NO_MNT/timelapse-mp4s/$year-$month-recap.mp4"
 fi
+subtitleFile="${timelapseFile%.mp4}.srt"
 
 monthName=`date --date="$year-$month-01" +"%B %Y"`
 musicInfo=`$SUNSETPI_PATH/monthly_music.py info $month`
@@ -39,12 +41,16 @@ source $HOME/youtube/bin/activate
 
 echo "$timelapseFile"
 
-python $SUNSETPI_PATH/upload_video.py \
+uploadOutput=$(python $SUNSETPI_PATH/upload_video.py \
    --file "$timelapseFile" \
    --title "$title" \
    --description "$desc" \
    --keywords "$SUNSETPI_YOUTUBE_TAGS, recap" \
-   --privacyStatus public \
-   --noauth_local_webserver
+   --privacyStatus public | tee /dev/stderr)
+videoId=$(echo "$uploadOutput" | sed -n "s/^Video id '\([^']*\)' was successfully uploaded.*/\1/p")
+
+if [ -n "$videoId" ] && [ -s "$subtitleFile" ]; then
+  python $SUNSETPI_PATH/upload_captions.py --video-id "$videoId" --file "$subtitleFile" --name Weather
+fi
 
 deactivate

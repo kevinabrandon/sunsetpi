@@ -40,12 +40,18 @@ source $HOME/youtube/bin/activate
 
 echo "$timelapseFile"
 
-python $SUNSETPI_PATH/upload_video.py \
+uploadOutput=$(python $SUNSETPI_PATH/upload_video.py \
    --file "$timelapseFile" \
    --title "$title" \
    --description "$desc" \
    --keywords "$SUNSETPI_YOUTUBE_TAGS" \
-   --privacyStatus public \
-   --noauth_local_webserver
+   --privacyStatus public | tee /dev/stderr)
+videoId=$(echo "$uploadOutput" | sed -n "s/^Video id '\([^']*\)' was successfully uploaded.*/\1/p")
+
+# the weather captions (weather.py), as a caption track the viewer can turn on
+subtitleFile="${timelapseFile%.mp4}.srt"
+if [ -n "$videoId" ] && [ -s "$subtitleFile" ]; then
+  python $SUNSETPI_PATH/upload_captions.py --video-id "$videoId" --file "$subtitleFile" --name Weather
+fi
 
 deactivate
