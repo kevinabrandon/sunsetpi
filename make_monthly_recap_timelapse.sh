@@ -156,9 +156,13 @@ ffmpeg -nostdin \
   "$outFile"
 echo "$outFile"
 
-# the recap goes to the archive
+# the recap goes to the archive, then the month's frames are pruned to the
+# ones the multi-year time-lapses need (see prune_frames.py)
 if [ "${SUNSETPI_UPLOAD:-0}" = "1" ]; then
   $SUNSETPI_PATH/upload_monthly_timelapse.sh "$year" "$month"
 fi
 $SUNSETPI_PATH/archive_to_nas.sh --file "$outFile"
+if [ "${SUNSETPI_PRUNE:-0}" = "1" ]; then
+  $SUNSETPI_PATH/prune_frames.py --tier 2 "$year-$month"
+fi
 

@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 
 import os
+import sys
 from os import path
 from datetime import datetime,timedelta
 import solar_times
@@ -32,7 +33,7 @@ def getDayPhoto(dir, timeOfDay):
 				closestTime = deltaTime
 				closestFile = fullname
 		except ValueError:
-			print(f + " could not parse, ignoring")
+			print(f + " could not parse, ignoring", file=sys.stderr)
 			continue
 	return closestFile
 
