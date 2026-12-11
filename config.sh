@@ -60,6 +60,14 @@ export SUNSETPI_YEARLY_SUBTITLE="{type} {delta} time-lapse"
 # archive.
 export SUNSETPI_ARCHIVE_PATH=
 
+# SUNSETPI_PRUNE is 1 to delete the frames a day no longer needs once its
+# video (and, later, its month's recap) is made; see prune_frames.py. For the
+# multi-year time-lapses it keeps the frame nearest each of these offsets, in
+# minutes from solar noon and from sunset: 12 frames a day.
+export SUNSETPI_PRUNE=0
+export SUNSETPI_KEEP_NOON=0
+export SUNSETPI_KEEP_SUNSET=-30,-20,-15,-10,-5,0,5,10,15,20,30
+
 # SUNSETPI_UPLOAD is 1 to upload the daily time-lapse to YouTube when it is
 # done, 0 to only keep the mp4.
 export SUNSETPI_UPLOAD=1

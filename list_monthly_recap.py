@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 
 import os
+import sys
 from os import path
 from datetime import datetime
 
@@ -18,6 +19,14 @@ def dailyRecapPhotos(dir, nPhotosPerDay):
 	'''
 	Returns the recap photos for the photos in the given directory
 	'''
+	# A day pruned by prune_frames.py keeps its original choice of recap
+	# photos in recap-N.txt (the other photos it keeps would change the
+	# spacing below), so use that when it is there.
+	manifest = path.join(dir, "recap-%d.txt" % nPhotosPerDay)
+	if path.isfile(manifest):
+		with open(manifest) as m:
+			kept = [path.join(dir, line.strip()) for line in m if line.strip()]
+		return [f for f in kept if path.isfile(f)]
 	files = []
 	for f in os.listdir(dir):
 		fullname=path.join(dir,f)
@@ -30,11 +39,11 @@ def dailyRecapPhotos(dir, nPhotosPerDay):
 			if dt.time().second < 10:
 				files.append(fullname)
 		except ValueError:
-			print(f + " could not parse, ignoring")
+			print(f + " could not parse, ignoring", file=sys.stderr)
 			continue
 	files.sort()
 	outputFiles = []
-	spacing = int(round(len(files)/nPhotosPerDay))
+	spacing = max(1, int(round(len(files)/nPhotosPerDay)))  # 1 keeps every frame of a short day
 	i = int(round(spacing/2))
 	while i < len(files):
 		outputFiles.append(files[i])

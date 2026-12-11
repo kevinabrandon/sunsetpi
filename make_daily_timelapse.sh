@@ -154,4 +154,8 @@ fi
 
 $SUNSETPI_PATH/archive_to_nas.sh "$DAY"
 
+if [ "${SUNSETPI_PRUNE:-0}" = "1" ]; then
+  $SUNSETPI_PATH/prune_frames.py --tier 1 "$DAY"
+fi
+
 
