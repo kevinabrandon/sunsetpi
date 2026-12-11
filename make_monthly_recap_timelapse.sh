@@ -156,7 +156,9 @@ ffmpeg -nostdin \
   "$outFile"
 echo "$outFile"
 
+# the recap goes to the archive
 if [ "${SUNSETPI_UPLOAD:-0}" = "1" ]; then
   $SUNSETPI_PATH/upload_monthly_timelapse.sh "$year" "$month"
 fi
+$SUNSETPI_PATH/archive_to_nas.sh --file "$outFile"
 
