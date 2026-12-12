@@ -170,6 +170,11 @@ $SUNSETPI_PATH/archive_to_nas.sh "$DAY"
 
 if [ "${SUNSETPI_PRUNE:-0}" = "1" ]; then
   $SUNSETPI_PATH/prune_frames.py --tier 1 "$DAY"
+  # and the archive's copy of the day, to the same frames, when asked; the
+  # archive is never pruned further than this
+  if [ "${SUNSETPI_PRUNE_ARCHIVE:-0}" = "1" ] && [ -n "$SUNSETPI_ARCHIVE_PATH" ] && mountpoint -q "$SUNSETPI_ARCHIVE_PATH"; then
+    $SUNSETPI_PATH/prune_frames.py --tier 1 --no-archive-check --data "$SUNSETPI_ARCHIVE_PATH" "$DAY"
+  fi
 fi
 
 
