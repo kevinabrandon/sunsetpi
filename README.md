@@ -14,7 +14,7 @@ Currently running at [Nipomo Sunset Pi](https://www.youtube.com/channel/UCCDV0KI
 - Long-term time-lapses, one frame a day at solar noon or at sunset, across years.
 - Works with the Raspberry Pi camera or any IP camera (Reolink, snapshot URL or RTSP stream).
 - Sunrise and sunset tables generated for your location.
-- Archives each day to a NAS and prunes the local frames.
+- Archives each day to a NAS and prunes the frames, locally and (optionally) in the archive.
 
 ## Planned
 - [ ] Make the YouTube thumbnail be about 15 minutes before sunset.
