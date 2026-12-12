@@ -215,6 +215,10 @@ Two settings in `config.local.sh`:
   `SUNSETPI_KEEP_SUNSET`). After the month's recap only the 12 stay. Nothing is deleted unless the
   archive has a copy. Without an archive,
   leave this at 0 and clear old days from `timelapse-raw/` by hand when the disk fills.
+- `SUNSETPI_PRUNE_ARCHIVE=1`: prune the archive's copy of each day as well, to the same 80 + 12 frames,
+  right after the local prune. A full day of frames is about 500 MB at 1440p and about 45 MB after this,
+  which is what makes the archive small enough to back up offsite. The archive is never taken below the
+  80 + 12, so every month's recap can still be rebuilt from it.
 
 ## 9. Weather captions (optional)
 

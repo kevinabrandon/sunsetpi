@@ -67,6 +67,11 @@ export SUNSETPI_ARCHIVE_PATH=
 # multi-year time-lapses it keeps the frame nearest each of these offsets, in
 # minutes from solar noon and from sunset: 12 frames a day.
 export SUNSETPI_PRUNE=0
+# SUNSETPI_PRUNE_ARCHIVE is 1 to prune the archive's copy of each day too,
+# right after the local prune and to the same 80 + 12 frames, so the archive
+# stays small enough to back up offsite. The month's recap prune never
+# touches the archive: a day there always keeps what its recap needs.
+export SUNSETPI_PRUNE_ARCHIVE=0
 export SUNSETPI_KEEP_NOON=0
 export SUNSETPI_KEEP_SUNSET=-30,-20,-15,-10,-5,0,5,10,15,20,30
 

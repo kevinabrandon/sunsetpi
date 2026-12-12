@@ -24,8 +24,10 @@ export SUNSETPI_VIDEO_SIZE=2560x1440
 # the NAS share "sunsetpi", mounted in fstab; each day is copied there after its video is made
 export SUNSETPI_ARCHIVE_PATH=/mnt/nas-sunsetpi
 
-# prune each day's frames after its video is archived
+# prune each day's frames after its video is archived, and the archive's copy
+# of the day to the same 80 + 12 frames
 export SUNSETPI_PRUNE=1
+export SUNSETPI_PRUNE_ARCHIVE=1
 
 # weather captions from an Ambient Weather station: the two keys from the
 # account page on ambientweather.net
